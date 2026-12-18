@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Эксперимент «Отвращение» — для группы</title>
+<style>
+  :root { --ink:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --accent:#0a66c2; --warn:#b42318; --warnbg:#fff4f2; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 20px; margin: 36px 0 10px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .gate { border: 2px solid var(--warn); background: var(--warnbg); border-radius: 14px; padding: 22px; }
+  .gate h2 { border: 0; margin: 0 0 8px; padding: 0; color: var(--warn); font-size: 22px; }
+  .gate p { margin: 0 0 16px; }
+  .btn { display:inline-block; text-decoration:none; border:0; cursor:pointer; font:inherit; font-weight:600;
+         border-radius: 12px; padding: 14px 20px; margin: 6px 8px 6px 0; }
+  .btn.primary { background: var(--accent); color:#fff; }
+  .btn.ghost { background:#f2f2f7; color: var(--ink); }
+  .btn.warn { background: var(--ink); color:#fff; }
+  .btn small { display:block; font-weight:400; opacity:.85; font-size:14px; }
+  ol, ul { padding-left: 22px; } li { margin: 4px 0; }
+  .note { color: var(--muted); font-size: 15px; }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:1px 6px; font-size:14px; background:#fafafa; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  td, th { text-align:left; border-bottom:1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  code { background:#f2f2f7; border-radius:5px; padding:1px 5px; font-size: 14px; }
+  #content[hidden] { display:none; }
+  @media (max-width: 480px) { .btn { display:block; width:100%; margin: 8px 0; } h1 { font-size: 24px; } }
+  .lead { font-size: 19px; margin: 8px 0 0; }
+  details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  details summary { cursor: pointer; font-weight: 600; }
+  details[open] summary { margin-bottom: 8px; }
+  .more-title { color: var(--muted); font-size: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Эксперимент «Отвращение»</h1>
+  <p class="sub">Для нашей группы по психофизиологии эмоций</p>
+
+  <section class="gate" id="gate">
+    <h2>Стоп, если ты испытуемая</h2>
+    <p>Здесь стимулы эксперимента. Если ты в нём испытуемая, закрой страницу: стимулы нельзя видеть заранее, иначе эксперимент не сработает.</p>
+    <button class="btn warn" id="open">Я не испытуемая — открыть</button>
+  </section>
+
+  <div id="content" hidden>
+    <p class="lead">От вас нужно две вещи.</p>
+
+    <h2>1. Посмотреть, как идёт эксперимент</h2>
+    <a class="btn primary" href="exp/index.html?fast=1">Пройти пробу — 2 минуты</a>
+    <p class="note">На ноутбуке, лучше в наушниках. В первом окне впиши <code>test</code> → <b>Ok</b>, дальше <kbd>пробел</kbd>, шкала — мышкой.</p>
+
+    <h2>2. Прислать Вове стимулы</h2>
+    <p>Файлы и сколько секунд показывать каждый — Вова вставит и проверит. Испытуемой не пересылайте.</p>
+
+    <h2 class="more-title">Подробнее</h2>
+    <details>
+      <summary>Что увидит испытуемая</summary>
+      <ol>
+        <li>Покой с крестиком, 5 минут.</li>
+        <li>Стимул, 35 секунд.</li>
+        <li>Вопросы протокола: два вслух, два на шкале 0–10.</li>
+        <li>Отдых 60 секунд, пустой экран. Дальше следующий стимул.</li>
+      </ol>
+      <p class="note">Сейчас вместо стимулов нейтральные заглушки. <a href="exp/index.html">Полная версия</a> идёт ≈ 15 минут.</p>
+    </details>
+    <details>
+      <summary>Как это связано с датчиками</summary>
+      <p>Датчики пишет программа лаборатории. Наша программа только показывает стимулы и запоминает время каждого этапа. После эксперимента запись датчиков режем по этому времени. Как ставить метки в записи датчиков, уточняем у лаборатории.</p>
+    </details>
+    <details>
+      <summary>Запустить в лаборатории (PsychoPy)</summary>
+      <ol>
+        <li><a href="otvraschenie.zip" download>Скачать программу (zip)</a> и распаковать. Файлы вместе, не переименовывать.</li>
+        <li>Поставить PsychoPy: <a href="https://www.psychopy.org/download.html">psychopy.org/download.html</a> → своя система → <b>PsychoPy Standalone</b>.</li>
+        <li>В PsychoPy окно <b>Builder</b> → File → Open → <code>otvraschenie.psyexp</code> → зелёная кнопка.</li>
+      </ol>
+      <p class="note">Мак не пускает: Настройки → Конфиденциальность и безопасность → «Всё равно открыть». Результаты — в папке <code>data</code>.</p>
+    </details>
+    <details>
+      <summary>Форматы стимулов</summary>
+      <p>Видео — mp4, звук — mp3 или wav, картинки — jpg или png, текст — просто текстом. Стимулы задаются таблицей <code>stimuli.xlsx</code> в архиве, программу трогать не нужно.</p>
+    </details>
+
+    <p class="note" style="margin-top:28px">Что-то не работает — пишите Вове, созвонимся и настроим вместе.</p>
+  </div>
+</main>
+<script>
+  const open = () => { document.getElementById('gate').hidden = true; document.getElementById('content').hidden = false; };
+  document.getElementById('open').addEventListener('click', () => { sessionStorage.setItem('otv-ok', '1'); open(); });
+  if (sessionStorage.getItem('otv-ok')) open();
+</script>
+</body>
+</html>
