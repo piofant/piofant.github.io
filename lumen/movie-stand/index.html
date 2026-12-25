@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<title>Что это? Стенды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#1d1d1f;--mut:#6e6e73;--bd:#e5e5ea}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 "PT Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--fg);background:#fff}
+main{max-width:720px;margin:0 auto;padding:12vh 16px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 24px;font-size:15px}
+a.card{display:block;border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin-bottom:12px;color:inherit;text-decoration:none;transition:border-color .12s}
+a.card:hover{border-color:var(--fg)}
+.t{font-size:20px;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+.t span:last-child{color:var(--mut);font-weight:400}
+.d{color:var(--mut);font-size:15px;margin-top:4px}
+#gate{max-width:340px;margin:18vh auto;text-align:center;padding:0 16px}
+#gate input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:16px;margin:12px 0;font-family:inherit}
+#gate button{width:100%;padding:12px;border:0;border-radius:10px;background:var(--fg);color:#fff;font:inherit;cursor:pointer}
+#err{color:#c5221f;min-height:20px}
+.hidden{display:none}
+</style>
+</head>
+<body data-pagefind-ignore>
+<div id="gate">
+  <h1>Что это? Стенды</h1>
+  <form id="f"><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus><button>Открыть</button></form>
+  <div id="err"></div>
+</div>
+<main id="app" class="hidden"></main>
+<script>
+const BLOB = {"salt": "/Jh61cGDV4yfR5CkafJ0tg==", "iv": "Xrdcn4DQGoB9qn0q", "iter": 250000, "ct": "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"};
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(pw){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64(BLOB.salt), iterations:BLOB.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(BLOB.iv)}, key, b64(BLOB.ct))));
+}
+async function tryOpen(pw, quiet){
+  let d;
+  try { d = await decrypt(pw); }
+  catch(e){ if(quiet) { try { localStorage.removeItem('mm-hub:pw'); } catch(_){} } else document.getElementById('err').textContent = 'Неверный пароль'; return; }
+  // 24.12: пароль запоминается в браузере — второй раз не спрашиваем
+  try { localStorage.setItem('mm-hub:pw', pw); localStorage.setItem('mm-stand-v4:pw', pw); } catch(_){}
+  // один пароль на всё: стенды v1 и v2 откроются без повторного ввода
+  for (const k of ['mm-hub:pw', 'ms_pw', 'mm-stand-v2:pw', 'mm-stand-v3:pw', 'mm-stand-v4:pw']) sessionStorage.setItem(k, pw);
+  document.getElementById('gate').classList.add('hidden');
+  const app = document.getElementById('app'); app.innerHTML = d.html; app.classList.remove('hidden');
+}
+document.getElementById('f').onsubmit = e => { e.preventDefault(); tryOpen(document.getElementById('pw').value.trim()); };
+{ let saved = sessionStorage.getItem('mm-hub:pw'); try { saved = saved || localStorage.getItem('mm-hub:pw'); } catch(_){} if (saved) tryOpen(saved, true); }
+</script>
+</body>
+</html>
