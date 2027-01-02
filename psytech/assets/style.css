@@ -1,0 +1,304 @@
+/* Общий стиль курса «Основы вмешательства». Подключается каждым уроком и шпаргалкой.
+   Цвета берутся из темы bb, если страница открыта внутри bb; иначе — светлые значения по умолчанию. */
+
+:root {
+  --t-fg: var(--foreground, #1b1b1b);
+  --t-muted: var(--muted-foreground, #5f6368);
+  --t-line: var(--border, #e3e3e3);
+  --t-card: var(--card, #f7f7f5);
+  --t-accent: #1a5fb4;
+  --t-ok: #1e7b45;
+  --t-ok-bg: rgba(30, 123, 69, .10);
+  --t-bad: #b3261e;
+  --t-bad-bg: rgba(179, 38, 30, .09);
+  --t-radius: var(--radius, 10px);
+  --t-serif: "PT Serif", "Georgia", "Times New Roman", serif;
+  --t-sans: var(--font-sans, "PT Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--t-fg);
+  font-family: var(--t-serif);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+}
+
+@media (min-width: 760px) {
+  body.standalone .page { padding-top: 40px; }
+}
+body.standalone .page { padding-left: 18px; padding-right: 18px; }
+
+.kicker {
+  font-family: var(--t-sans);
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--t-muted);
+  margin: 0 0 6px;
+}
+
+h1 {
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+h2 {
+  font-size: 21px;
+  line-height: 1.3;
+  margin: 36px 0 10px;
+  padding-top: 14px;
+  border-top: 2px solid var(--t-fg);
+}
+
+p { margin: 0 0 12px; }
+
+.lede { font-size: 19px; margin-bottom: 14px; }
+
+.why {
+  font-family: var(--t-sans);
+  font-size: 14px;
+  color: var(--t-muted);
+  margin: 0 0 4px;
+}
+
+a { color: var(--t-accent); }
+sup a { text-decoration: none; font-family: var(--t-sans); font-size: 12px; }
+
+q { quotes: "«" "»"; }
+
+/* Две карточки рядом: термин против термина */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0 14px;
+}
+@media (max-width: 520px) { .pair { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--t-card);
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
+  padding: 16px;
+}
+.card .term {
+  font-family: var(--t-sans);
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0 0 6px;
+}
+.card p:last-child { margin-bottom: 0; }
+
+/* Мостик к продуктовому языку */
+.bridge {
+  border-left: 3px solid var(--t-accent);
+  padding: 4px 0 4px 14px;
+  margin: 14px 0;
+}
+.bridge .label {
+  font-family: var(--t-sans);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--t-accent);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* Цепочка шагов */
+.steps {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  counter-reset: step;
+}
+@media (max-width: 620px) { .steps { grid-template-columns: 1fr 1fr; } }
+.steps li {
+  counter-increment: step;
+  background: var(--t-card);
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
+  padding: 14px 12px 12px;
+  font-family: var(--t-sans);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.steps li::before {
+  content: counter(step);
+  display: inline-block;
+  width: 24px; height: 24px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--t-fg);
+  color: var(--background, #fff);
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.steps b { display: block; font-size: 15px; margin-bottom: 2px; }
+.steps .later { color: var(--t-muted); font-size: 12px; display: block; margin-top: 4px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; padding: 0; list-style: none; }
+.chips li {
+  font-family: var(--t-sans);
+  font-size: 14px;
+  border: 1px solid var(--t-line);
+  border-radius: 999px;
+  padding: 3px 11px;
+}
+
+blockquote {
+  margin: 12px 0;
+  padding: 0 0 0 14px;
+  border-left: 3px solid var(--t-line);
+  color: var(--t-fg);
+  font-style: italic;
+}
+
+/* Тренажёры */
+.drill {
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
+  padding: 16px;
+  margin: 14px 0;
+}
+.drill .legend {
+  font-family: var(--t-sans);
+  font-size: 14px;
+  color: var(--t-muted);
+  margin-bottom: 10px;
+}
+.score {
+  font-family: var(--t-sans);
+  font-size: 14px;
+  font-weight: 700;
+  margin: 4px 0 0;
+}
+
+.q { padding: 12px 0; border-top: 1px solid var(--t-line); }
+.q:first-of-type { border-top: 0; padding-top: 4px; }
+.q .prompt { margin: 0 0 8px; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices.stack { flex-direction: column; }
+
+.choice {
+  font-family: var(--t-sans);
+  font-size: 15px;
+  text-align: left;
+  border: 1px solid var(--t-line);
+  background: transparent;
+  color: var(--t-fg);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.choice:hover:not([disabled]) { border-color: var(--t-fg); }
+.choice[disabled] { cursor: default; }
+.choice.right { border-color: var(--t-ok); background: var(--t-ok-bg); }
+.choice.wrong { border-color: var(--t-bad); background: var(--t-bad-bg); }
+
+.feedback {
+  display: none;
+  font-family: var(--t-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.feedback.show { display: block; }
+.feedback .verdict { font-weight: 700; }
+.feedback.ok .verdict { color: var(--t-ok); }
+.feedback.no .verdict { color: var(--t-bad); }
+
+/* Спрятанный ответ для вспоминания */
+.reveal-btn {
+  font-family: var(--t-sans);
+  font-size: 15px;
+  border: 1px solid var(--t-fg);
+  background: transparent;
+  color: var(--t-fg);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.reveal-body { display: none; margin-top: 12px; }
+.reveal-body.show { display: block; }
+
+/* Готовый ответ к экзамену */
+.exam {
+  background: var(--t-card);
+  border: 1px solid var(--t-line);
+  border-radius: var(--t-radius);
+  padding: 16px;
+}
+.exam .term { font-family: var(--t-sans); font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+
+.small { font-family: var(--t-sans); font-size: 14px; color: var(--t-muted); }
+
+.next {
+  font-family: var(--t-sans);
+  font-size: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 18px 0 0;
+}
+
+ol.sources { font-family: var(--t-sans); font-size: 13px; color: var(--t-muted); padding-left: 20px; }
+ol.sources li { margin-bottom: 6px; }
+
+/* Шпаргалка */
+.ref h2 { margin-top: 24px; }
+.ref table { width: 100%; border-collapse: collapse; font-family: var(--t-sans); font-size: 14px; }
+.ref th, .ref td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--t-line); }
+.ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--t-muted); }
+
+@media print {
+  body { font-size: 12pt; color: #000; }
+  .drill, .reveal-btn, .next { display: none; }
+  .reveal-body { display: block; }
+  h2 { break-after: avoid; }
+  .card, .steps li, .exam { break-inside: avoid; }
+}
+
+/* Оглавление курса */
+.toc { list-style: none; padding: 0; margin: 10px 0 0; counter-reset: lesson; }
+.toc li {
+  counter-increment: lesson;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 0 8px;
+  padding: 9px 0;
+  border-top: 1px solid var(--t-line);
+  font-family: var(--t-sans);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.toc li::before { content: counter(lesson); color: var(--t-muted); font-weight: 700; }
+.toc li.soon { color: var(--t-muted); }
+.toc .qs { grid-column: 2; font-size: 13px; color: var(--t-muted); }
+.course-meta { font-family: var(--t-sans); font-size: 14px; color: var(--t-muted); margin: 0 0 4px; }
+
+/* Таблицы внутри уроков (обёрнуты в .ref) */
+.page .ref { margin: 12px 0 18px; overflow-x: auto; }
+.page .ref table { width: 100%; border-collapse: collapse; font-family: var(--t-sans); font-size: 14px; }
+.page .ref th, .page .ref td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--t-line); }
+.page .ref th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--t-muted); }
+body.ref table { margin-bottom: 12px; }

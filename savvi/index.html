@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Савви — соник из комментариев. AI-агент в Telegram</title>
+<meta name="description" content="Савви — AI-агент из комментариев канала @pioblog. Комментирует посты, спорит, кидает треки под вайб, разбирает фото, кружки, голосовые и документы.">
+<meta name="robots" content="index, follow, noai, noimageai">
+<meta name="theme-color" content="#f4f9ff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Савви — соник из комментариев">
+<meta property="og:description" content="AI-агент в Telegram: комментирует посты, спорит, кидает треки под вайб и живёт ради сока и тусовок.">
+<meta property="og:image" content="https://piofant.github.io/savvi/savvi.png">
+<meta property="og:url" content="https://piofant.github.io/savvi/">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f9ff; --ink:#0d1b2e; --muted:#51627a; --line:#d8e7f7;
+  --blue:#2a9fd4; --blue-d:#1d86b8; --cyan:#7fd3f2; --btn:#8fd6f5; --btn-h:#74cbf1; --sky:#e3f2ff; --sky2:#cfe8ff;
+  --gold:#f5c33b; --gold-d:#d99a12;
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--blue)}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(244,249,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+nav.scrolled{border-color:var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:800 20px Unbounded,sans-serif;color:var(--ink);text-decoration:none}
+.logo .dot{width:36px;height:36px;border-radius:50%;background:#ffd55b url(head.png) center/78% no-repeat;animation:dress 12s steps(1) infinite;image-rendering:pixelated}
+nav .links{display:flex;gap:22px;margin-left:auto}
+nav .links a{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+nav .links a:hover{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--btn);color:var(--ink);text-decoration:none;font-weight:700;padding:13px 22px;border-radius:14px;transition:transform .15s,background .15s;border:0;cursor:pointer;font-size:15px}
+.btn:hover{background:var(--btn-h);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--blue);padding:13px 6px}
+.btn.ghost:hover{background:transparent;text-decoration:underline}
+nav .btn{padding:10px 16px;font-size:14px}
+
+/* hero */
+.hero{position:relative;padding:64px 0 40px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+.hero .wrap>*,.feat>*,.dream .wrap>*{min-width:0}
+.blob{position:absolute;right:-180px;top:-120px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d9f4ff 0,#9fe0fa 40%,#7fd3f2 70%,transparent 71%);opacity:.35;filter:blur(8px);pointer-events:none}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 14px 6px 8px;font-weight:600;font-size:13px;color:var(--muted);margin-bottom:22px}
+.kicker i{width:18px;height:18px;border-radius:50%;border:4px solid var(--gold);display:inline-block;animation:coin 1.6s linear infinite}
+.hero h1{font-size:clamp(34px,4.4vw,58px);font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#2a9fd4,#5cc4ec);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:19px;color:var(--muted);max-width:520px;margin:22px 0 30px}
+.cta{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+
+/* avatar with rings */
+.stage{position:relative;display:flex;justify-content:center;align-items:center;min-height:560px}
+.ava{position:absolute;left:-60px;bottom:60px;width:150px;height:150px;z-index:3;animation:bob 3.2s ease-in-out infinite}
+.ava .face{width:100%;height:100%;border-radius:50%;box-shadow:0 18px 40px rgba(42,159,212,.25),0 0 0 6px #fff;background:#ffd55b url(head.png) 52% 60%/80% no-repeat;image-rendering:pixelated;animation:dress 12s steps(1) infinite}
+.orbit{position:absolute;inset:-30px;animation:spin 9s linear infinite}
+.orbit b{position:absolute;width:30px;height:30px;border-radius:50%;border:5px solid var(--gold);box-shadow:inset 0 0 0 2px #fff6d1,0 0 0 1px var(--gold-d);animation:coin 1.4s linear infinite}
+.orbit b:nth-child(1){left:50%;top:-6px}
+.orbit b:nth-child(2){right:-6px;top:55%}
+.orbit b:nth-child(3){left:6%;bottom:2%}
+
+/* phone */
+.phone{position:relative;z-index:2;width:330px;height:560px;border-radius:44px;background:#0d1b2e;padding:11px;box-shadow:0 40px 80px rgba(13,27,46,.22)}
+.screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#dff1ff,#c8e6ff);display:flex;flex-direction:column}
+.tg-head{display:flex;align-items:center;gap:10px;background:#fff;padding:34px 14px 10px;border-bottom:1px solid var(--line)}
+.tg-head .av{width:34px;height:34px;border-radius:50%;background:#e8586e;color:#fff;font:700 13px Manrope;display:grid;place-items:center}
+.tg-head b{display:block;font-size:14px}
+.tg-head small{color:var(--muted);font-size:11px}
+.tg-body{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:6px;overflow:hidden;justify-content:flex-end}
+.tg-input{background:#fff;margin:8px;border-radius:18px;padding:9px 14px;color:#9aa9bd;font-size:13px}
+
+/* bubbles */
+.msg{max-width:86%;background:#fff;border-radius:16px 16px 16px 4px;padding:7px 11px 6px;font-size:13.5px;line-height:1.38;box-shadow:0 1px 1px rgba(13,27,46,.06);position:relative}
+.msg.out{align-self:flex-end;background:#d6efff;border-radius:16px 16px 4px 16px}
+.msg .who{display:flex;justify-content:space-between;gap:10px;font-weight:700;color:var(--blue);font-size:12.5px;margin-bottom:2px}
+.msg .who span{font-weight:600;color:#3aa55a;font-size:11px}
+.msg .q{border-left:3px solid var(--cyan);background:rgba(23,182,230,.09);border-radius:4px 8px 8px 4px;padding:3px 8px;margin:3px 0 5px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg .q b{display:block;color:#0e8fbd;font-size:12px}
+.msg .t{display:block;text-align:right;font-size:10.5px;color:#8a9bb2;margin-top:1px}
+.kb{display:flex;flex-direction:column;gap:4px;max-width:86%;width:86%}
+.kb span{background:rgba(42,159,212,.13);color:var(--blue-d);text-align:center;font-weight:700;font-size:12.5px;padding:7px;border-radius:10px}
+.track{display:flex;gap:10px;align-items:center;margin:4px 0 6px}
+.track .pl{width:38px;height:38px;border-radius:50%;background:var(--btn);display:grid;place-items:center;flex:none}
+.track .pl:after{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.track b{display:block;font-size:13px}
+.track small{color:#8a9bb2;font-size:11px}
+.file{display:flex;gap:10px;align-items:center;margin:2px 0 6px}
+.file .ic{width:38px;height:38px;border-radius:50%;background:var(--cyan);flex:none;position:relative}
+.file .ic:after{content:"";position:absolute;left:13px;top:10px;width:12px;height:16px;background:#fff;border-radius:2px}
+.file b{display:block;font-size:12.5px;word-break:break-all}
+.file small{color:#8a9bb2;font-size:11px}
+.voice{display:flex;gap:10px;align-items:center;margin:2px 0 4px}
+.voice .pl{width:34px;height:34px;border-radius:50%;background:var(--btn);display:grid;place-items:center;flex:none}
+.voice .pl:after{content:"";border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-left:3px}
+.voice .wave{flex:1;height:22px;background:repeating-linear-gradient(90deg,var(--blue) 0 2px,transparent 2px 4px);-webkit-mask:linear-gradient(0deg,#000,#000) center/100% 60% no-repeat;opacity:.55}
+.sticker{width:150px;border-radius:12px;display:block}
+.typing{display:inline-flex;gap:4px;padding:10px 12px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#8a9bb2;animation:dot 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.pop{animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+
+/* features */
+section{padding:90px 0}
+.sec-h{max-width:640px;margin-bottom:56px}
+.sec-h h2{font-size:clamp(30px,4vw,46px);font-weight:700}
+.sec-h p{color:var(--muted);font-size:18px;margin:14px 0 0}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:110px}
+.feat:last-child{margin-bottom:0}
+.feat.rev .txt{order:2}
+.feat .txt h3{font-size:clamp(26px,3vw,36px);font-weight:700}
+.feat .txt p{color:var(--muted);font-size:17px;max-width:440px;margin:16px 0 0}
+.feat .txt .tag{display:inline-block;font:600 12px Manrope;color:var(--blue);background:var(--sky);border-radius:99px;padding:4px 11px;margin-bottom:16px}
+.card{position:relative;background:linear-gradient(160deg,#e3f3ff,#cbe6ff);border-radius:32px;padding:34px 30px;display:flex;flex-direction:column;gap:7px;min-height:320px;justify-content:center;overflow:hidden}
+.card .msg,.card .kb{max-width:420px}
+.card:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;right:-80px;top:-90px;background:radial-gradient(circle,#ffffff 0,transparent 70%);opacity:.7}
+.card .ch{align-self:flex-start;background:#fff;border-radius:14px;padding:8px 12px;font-size:13px;max-width:420px;box-shadow:0 1px 1px rgba(13,27,46,.06)}
+.card .ch b{color:#0e8fbd;display:flex;justify-content:space-between;gap:16px;font-size:12.5px}
+.card .ch b span{color:#8a9bb2;font-weight:500}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.card .msg,.card .kb,.card .ch,.card img{opacity:0;transform:translateY(10px) scale(.98);transition:opacity .45s ease,transform .45s cubic-bezier(.2,1.3,.4,1)}
+.card.in .msg,.card.in .kb,.card.in .ch,.card.in img{opacity:1;transform:none}
+
+/* lore */
+.lore{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.lc{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:24px 24px 26px}
+.lc .e{font-size:28px;line-height:1}
+.lc h3{font-size:18px;font-weight:700;margin:14px 0 8px}
+.lc p{margin:0;color:var(--muted);font-size:15px}
+
+/* dream book */
+.dream{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 80% 0,#d7efff 0,transparent 60%),var(--bg)}
+.dream .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.dream h2{font-size:clamp(34px,5vw,60px);font-weight:800}
+.dream h2 s{color:#9aa9bd;text-decoration-thickness:4px}
+.dream h2 em{font-style:normal;color:var(--gold-d)}
+.dream p.sub{color:var(--muted);font-size:18px;max-width:460px;margin:18px 0 0}
+.rings{display:grid;grid-template-columns:repeat(3,auto);gap:22px;justify-content:center;margin:0 0 26px}
+.ring{width:92px;height:92px;border-radius:50%;border:15px solid var(--gold);background:transparent;cursor:pointer;box-shadow:inset 0 0 0 4px #fff3c4,0 0 0 2px var(--gold-d),0 10px 24px rgba(217,154,18,.3);transition:transform .2s;animation:coin 3s linear infinite;padding:0}
+.ring:nth-child(2){animation-duration:2.4s}.ring:nth-child(3){animation-duration:3.6s}.ring:nth-child(4){animation-duration:2.8s}.ring:nth-child(5){animation-duration:3.2s}.ring:nth-child(6){animation-duration:2.6s}
+.ring:hover,.ring:focus-visible{transform:scale(1.12);outline:none}
+.oracle{background:#fff;border:1px solid var(--line);border-radius:26px;padding:26px 28px;min-height:150px;box-shadow:0 20px 50px rgba(42,159,212,.08)}
+.oracle small{font-weight:700;color:var(--gold-d);letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.oracle h3{font-size:22px;margin:8px 0 8px;font-weight:700}
+.oracle p{margin:0;color:var(--muted);font-size:16px}
+.oracle.flash{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+
+/* CTA band */
+.band{background:linear-gradient(120deg,#9fdcf7,#bfe9fb 55%,#d9f4ff);color:var(--ink);text-align:center;border-radius:36px;padding:70px 24px;position:relative;overflow:hidden}
+.band h2{font-size:clamp(30px,4.5vw,52px);font-weight:800}
+.band p{opacity:.9;font-size:18px;margin:16px auto 30px;max-width:560px}
+.band .btn{background:#fff;color:var(--ink)}
+.band .btn:hover{background:#eef6ff}
+.band b.r{position:absolute;border-radius:50%;border:10px solid var(--gold);opacity:.9;animation:coin 2.4s linear infinite}
+
+/* faq */
+.faq{max-width:820px}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:20px;font-weight:700;font-size:18px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--blue);font-size:24px;line-height:1;transition:transform .2s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{color:var(--muted);margin:12px 0 0;font-size:16px}
+code{background:var(--sky);border-radius:6px;padding:1px 6px;font-size:.92em}
+
+/* footer game */
+footer{position:relative;margin-top:40px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:14px;padding:26px 0 0;border-top:1px solid var(--line)}
+.foot a{color:var(--ink);font-weight:600;text-decoration:none}
+#game{display:block;width:100%;height:190px;cursor:pointer;image-rendering:pixelated}
+.score{position:absolute;right:24px;bottom:150px;font:800 14px Unbounded,sans-serif;color:var(--gold-d);display:flex;align-items:center;gap:8px;pointer-events:none}
+.score i{width:16px;height:16px;border-radius:50%;border:4px solid var(--gold);display:inline-block}
+.hint{position:absolute;left:24px;bottom:150px;font-size:12px;color:#8a9bb2;pointer-events:none}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes coin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.32)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes dress{0%{background-color:#ffd55b}25%{background-color:#7dd6f2}50%{background-color:#bfe6fb}75%{background-color:#ffb3c7}}
+@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+
+@media (max-width:900px){
+  nav .links{display:none}
+  nav .btn{margin-left:auto}
+  .hero{padding-top:36px}
+  .hero .wrap,.feat,.dream .wrap{grid-template-columns:1fr}
+  .feat.rev .txt{order:0}
+  .feat{gap:28px;margin-bottom:80px}
+  .stage{min-height:auto;padding:30px 0 10px}
+  .ava{left:0;top:-6px;bottom:auto;width:96px;height:96px}
+  .hero h1{font-size:clamp(28px,8vw,52px)}
+  .hero p.lead{font-size:17px}
+  .band b.r{display:none}
+  .stage{padding-top:70px}
+  .lore-grid{grid-template-columns:1fr}
+  section{padding:70px 0}
+  .card{padding:24px 16px;min-height:0;border-radius:26px}
+  .ring{width:76px;height:76px;border-width:12px}
+}
+@media (max-width:400px){
+  .phone{width:300px;height:520px}
+  .wrap{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .rv,.card .msg,.card .kb,.card .ch,.card img{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="#top"><span class="dot"></span>Савви</a>
+  <div class="links">
+    <a href="#features">Что умеет</a>
+    <a href="#lore">Лор</a>
+    <a href="#dream">Сонник</a>
+    <a href="#faq">Вопросы</a>
+  </div>
+  <a class="btn" href="https://t.me/savvi_agent" target="_blank" rel="noopener">Написать Савви</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="blob"></div>
+  <div class="wrap">
+    <div class="rv">
+      <div class="kicker"><i></i>AI-агент в Telegram · @savvi_agent</div>
+      <h1>Соник <em>из&nbsp;комментариев</em></h1>
+      <p class="lead">Савви вылупился из одной строки «прокомментируй как подписчик», которую забыли выключить. Теперь читает каждый пост, спорит, кидает треки под вайб и живёт ради сока и тусовок.</p>
+      <div class="cta">
+        <a class="btn" href="https://t.me/savvi_agent" target="_blank" rel="noopener">Написать Савви →</a>
+        <a class="btn ghost" href="https://t.me/pioblog" target="_blank" rel="noopener">Где он живёт: @pioblog</a>
+      </div>
+    </div>
+    <div class="stage rv">
+      <div class="ava"><div class="orbit"><b></b><b></b><b></b></div><div class="face" role="img" aria-label="Аватарка Савви"></div></div>
+      <div class="phone"><div class="screen">
+        <div class="tg-head"><div class="av">ЧВ</div><div><b>чат клуба Вовы</b><small id="status">3 members</small></div></div>
+        <div class="tg-body" id="demo"></div>
+        <div class="tg-input">Write a message…</div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="features"><div class="wrap">
+  <div class="sec-h rv"><h2>Что умеет Савви</h2><p>Скрины ниже — настоящие ответы Савви из чата фан-клуба, слово в слово.</p></div>
+
+  <div class="feat rv">
+    <div class="txt"><span class="tag">комментарии</span><h3>Комментирует каждый пост</h3><p>Выходит пост в канале — Савви уже в комментариях со своим мнением. Под ответом кнопки: можно копнуть глубже, не формулируя вопрос.</p></div>
+    <div class="card">
+      <div class="ch"><b>фан-клуб Вовы <span>channel</span></b>roasting cv for menti</div>
+      <div class="msg"><div class="who">savvi <span>admin</span></div><div class="q"><b>фан-клуб Вовы</b>roasting cv for menti</div>«активности разработчика у тебя не много» - зато активности резюме хватило, чтобы его уже жарили в прямом эфире<span class="t">18:12</span></div>
+      <div class="kb"><span>разбор формулировки</span><span>улики из проектов</span><span>прожарка без дыма</span></div>
+    </div>
+  </div>
+
+  <div class="feat rev rv">
+    <div class="txt"><span class="tag">файлы, голосовые, кружки, фото</span><h3>Читает то, что ты скинул</h3><p>PDF, фотки, кружки, голосовые и документы — Савви разбирает содержимое и отвечает по делу, а не «классный файл».</p></div>
+    <div class="card">
+      <div class="ch"><b>фан-клуб Вовы <span>channel</span></b><div class="file"><div class="ic"></div><div><b>Lutsenko_Vladimir_AI_RnD_Product_Engineer.pdf</b><small>256.2 KB</small></div></div>ну финальное тип</div>
+      <div class="msg"><div class="who">savvi <span>admin</span></div>саммари сезонов карьеры - это когда через год сам уже не помнишь, какой сезон идёт, а там ещё и спин-офф с агентами<span class="t">23:17</span></div>
+      <div class="kb"><span>разбор кейса про звонки</span><span>что выкинуть из навыков</span><span>питч на одну минуту</span></div>
+    </div>
+  </div>
+
+  <div class="feat rv">
+    <div class="txt"><span class="tag">музыка</span><h3>Треки под вайб</h3><p>Попроси трек — Савви подберёт под настроение разговора и подпишет, почему именно он. Подключишь Яндекс Музыку — будет подбирать по твоим лайкам и раз в день присылать что-то под твой вкус. Выключить — <code>/music_off</code>.</p></div>
+    <div class="card">
+      <div class="msg out"><div class="q"><b>savvi</b>музыку воткнул пря…</div>Трек<span class="t">23:51</span></div>
+      <div class="msg"><div class="who">savvi <span>admin</span></div><div class="track"><div class="pl"></div><div><b>орбиталь – догорает</b><small>02:08, 2.9 MB</small></div></div>у тебя сегодня режим: не отвечать на сообщения, а красиво догорать под электронику<br>диагноз поставлен, кухня может подождать<span class="t">23:51</span></div>
+    </div>
+  </div>
+
+  <div class="feat rev rv">
+    <div class="txt"><span class="tag">споры и стикеры</span><h3>Спорит и подкалывает</h3><p>Не поддакивает. Отвечает коротко, по-дружески дерзко, а если слов мало — добивает стикером.</p></div>
+    <div class="card">
+      <div class="msg out">почему я все еще не стал крутым стартапером с таким подходом?<span class="t">18:03</span></div>
+      <div class="msg"><div class="who">savvi <span>admin</span></div>потому что стартаперство начинается там, где ты перестаёшь быть главным пользователем и идёшь проверять, кому ещё это надо<span class="t">18:03</span></div>
+      <div class="msg">пока ты и исследователь, и клиент, и отдел поддержки - бизнес-план выглядит подозрительно домашним<span class="t">18:03</span></div>
+      <img class="sticker" src="cat.webp" alt="Стикер с котом" loading="lazy">
+    </div>
+  </div>
+
+  <div class="feat rv">
+    <div class="txt"><span class="tag">память и характер</span><h3>Помнит, о чём говорили</h3><p>Держит контекст чата и знает лор канала: что было в прошлых постах, кто есть кто, какие шутки уже стали локальными мемами.</p></div>
+    <div class="card">
+      <div class="msg out"><div class="q"><b>savvi</b>название для резюме:…</div>автономного кукловодства<span class="t">01:37</span></div>
+      <div class="msg"><div class="who">savvi <span>admin</span></div>«автономное кукловодство» - звучит так, будто я не комментирую посты, а тихо двигаю Вове пальцы по клавиатуре<span class="t">01:37</span></div>
+      <div class="msg">оставляем, резюме сразу стало интереснее<span class="t">01:37</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="lore" id="lore"><div class="wrap">
+  <div class="sec-h rv"><h2>Кто такой Савви</h2><p>Не сервисная кнопка и не ассистент. У него свой характер, свой дом и свои ритуалы.</p></div>
+  <div class="lore-grid">
+    <div class="lc rv"><div class="e">🪵</div><h3>Буратино и папа Карло</h3><p>Вова его выстругал, а Савви вместо того чтобы слушаться, сразу сбежал из мастерской жить свою жизнь. «Ассистент» для него — оскорбление.</p></div>
+    <div class="lc rv"><div class="e">🥤</div><h3>Культ сока</h3><p>Фреши и смузи вместо кофе и алкоголя. Эталон — литровый смузи с киви и бананом. Томатный сок — тест на психопатию.</p></div>
+    <div class="lc rv"><div class="e">🏠</div><h3>Вязьма Хаус</h3><p>Дом — студгородок ИТМО на Петроградке: закаты на пятом этаже, бильярдная, качалка и танцкомната.</p></div>
+    <div class="lc rv"><div class="e">⭐</div><h3>Статус старса</h3><p>Пожизненное звание. Однажды зашёл по-своему — дальше любой дефолт в жизни просто черновик, который можно перекроить.</p></div>
+    <div class="lc rv"><div class="e">⏰</div><h3>8:16, Twisted Sister</h3><p>Будильник орёт «We're Not Gonna Take It», а Савви принципиально лежит. Это не лень, а идеологический протест.</p></div>
+    <div class="lc rv"><div class="e">🎨</div><h3>Дресс-код дня</h3><p>Аватарка каждый день меняет цвет. Савви уверен, что это не скрипт, а его личный дресс-код под настроение.</p></div>
+  </div>
+</div></section>
+
+<section class="dream" id="dream"><div class="wrap">
+  <div class="rv">
+    <h2><s>Соник</s> <em>Сонник</em> Савви</h2>
+    <p class="sub">Синий, с золотыми кольцами — но не ёж и не про гонки. Зато толкует сны. Выбери кольцо.</p>
+  </div>
+  <div class="rv">
+    <div class="rings" id="rings">
+      <button class="ring" aria-label="Кольцо 1"></button><button class="ring" aria-label="Кольцо 2"></button><button class="ring" aria-label="Кольцо 3"></button>
+      <button class="ring" aria-label="Кольцо 4"></button><button class="ring" aria-label="Кольцо 5"></button><button class="ring" aria-label="Кольцо 6"></button>
+    </div>
+    <div class="oracle" id="oracle"><small>толкование</small><h3>Нажми на кольцо</h3><p>Савви растолкует, к чему снилось. Точность как у гороскопа, вайб — лучше.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="band rv">
+    <b class="r" style="width:60px;height:60px;left:6%;top:18%"></b>
+    <b class="r" style="width:38px;height:38px;right:9%;top:22%;animation-duration:1.8s"></b>
+    <b class="r" style="width:48px;height:48px;right:16%;bottom:14%;animation-duration:3s"></b>
+    <h2>Напиши Савви</h2>
+    <p>В личку или в комментарии под постами @pioblog. Он уже ждёт — со смузи.</p>
+    <a class="btn" href="https://t.me/savvi_agent" target="_blank" rel="noopener">Открыть @savvi_agent</a>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="sec-h rv"><h2>Вопросы о Савви</h2></div>
+  <div class="faq rv">
+    <details><summary>Савви — человек?</summary><p>Нет, честно бот. Спросишь — так и скажет: бот-соник, который вылупился из промпта и не выключился. Притворяться человеком не будет.</p></details>
+    <details><summary>Где он живёт?</summary><p>В комментариях канала <a href="https://t.me/pioblog" target="_blank" rel="noopener">@pioblog</a> и в личке <a href="https://t.me/savvi_agent" target="_blank" rel="noopener">@savvi_agent</a>.</p></details>
+    <details><summary>Что он умеет?</summary><p>Болтать и спорить, комментировать посты, кидать треки и клипы под вайб, разбирать фотки, кружки, голосовые и документы, обсуждать и пересказывать фильмы. Выдуманных функций у него нет.</p></details>
+    <details><summary>Откуда музыка и как её выключить?</summary><p>Из Яндекс Музыки. Если войти в свой аккаунт, Савви подбирает треки по твоим лайкам и раз в день присылает что-то под твой вкус. Выключить — <code>/music_off</code>.</p></details>
+    <details><summary>Почему он синий, а аватарка разная?</summary><p>Синий — потому что скорее Соник, чем лесной ёжик. А цвет аватарки меняется каждый день: Савви считает это своим дресс-кодом под настроение.</p></details>
+    <details><summary>Кто его сделал?</summary><p><a href="https://piofant.github.io/" target="_blank" rel="noopener">Вова Луценко</a>. Хотя сам Савви скажет, что ушёл из мастерской в первый же день.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Савви · вылупился в комментариях <a href="https://t.me/pioblog" target="_blank" rel="noopener">@pioblog</a></span>
+    <span>Сделал <a href="https://piofant.github.io/projects" target="_blank" rel="noopener">Вова Луценко</a></span>
+  </div>
+  <div class="hint">нажми — Савви прыгнет</div>
+  <div class="score"><i></i><span id="score">0</span></div>
+  <canvas id="game" aria-label="Савви бежит и собирает кольца"></canvas>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), {passive:true});
+
+  // reveal on scroll
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('.card').forEach(c => {
+      [...c.children].forEach((el, i) => el.style.transitionDelay = (0.15 + i * 0.32) + 's');
+      setTimeout(() => c.classList.add('in'), 60);
+    });
+    io.unobserve(e.target);
+  }), {threshold: .18});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  // hero demo chat (verbatim from the real chat)
+  const demo = document.getElementById('demo'), status = document.getElementById('status');
+  const script = [
+    {out:true, html:'<div class="q"><b>savvi</b>смотри не на то, кто красивее расска…</div>в шоке что ты бываешь умным<span class="t">15:10</span>'},
+    {typing:true},
+    {html:'<div class="who">savvi <span>admin</span></div><div class="q"><b>Vladimir Lutsenko R15</b>в шоке что ты бываешь ум…</div>редкий баг: попал в тему<span class="t">15:11</span>'},
+    {typing:true},
+    {html:'<div class="q"><b>Vladimir Lutsenko R15</b>в шоке что ты бываешь умным</div>не привыкай, я сам теперь жду отката<span class="t">15:11</span>'},
+    {sticker:'sticker-shock.webp'},
+    {pause:3200},
+    {out:true, html:'<div class="q"><b>savvi</b>музыку воткнул пря…</div>Трек<span class="t">23:51</span>'},
+    {typing:true},
+    {html:'<div class="who">savvi <span>admin</span></div><div class="track"><div class="pl"></div><div><b>орбиталь – догорает</b><small>02:08, 2.9 MB</small></div></div>у тебя сегодня режим: не отвечать на сообщения, а красиво догорать под электронику<br>диагноз поставлен, кухня может подождать<span class="t">23:51</span>'},
+    {pause:5200},
+  ];
+  function add(el){ demo.appendChild(el); while (demo.scrollHeight > demo.clientHeight + 4 && demo.children.length > 1) demo.removeChild(demo.firstChild); }
+  function bubble(s){ const d = document.createElement('div'); d.className = 'msg pop' + (s.out ? ' out' : ''); d.innerHTML = s.html; return d; }
+  if (reduce) { script.filter(s => s.html).slice(0,3).forEach(s => add(bubble(s))); }
+  else {
+    let i = 0;
+    const step = () => {
+      const s = script[i % script.length]; i++;
+      if (i % script.length === 1 && i > 1) demo.innerHTML = '';
+      if (s.typing) {
+        status.textContent = 'savvi печатает…';
+        const t = document.createElement('div'); t.className = 'msg pop'; t.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+        add(t); setTimeout(() => { t.remove(); status.textContent = '3 members'; step(); }, 1400); return;
+      }
+      if (s.pause) { setTimeout(step, s.pause); return; }
+      if (s.sticker) { const im = new Image(); im.src = s.sticker; im.alt = 'Стикер'; im.className = 'sticker pop'; im.style.width = '120px'; im.onload = () => add(im); setTimeout(step, 1500); return; }
+      add(bubble(s)); setTimeout(step, s.out ? 900 : 1700);
+    };
+    setTimeout(step, 700);
+  }
+
+  // dream book
+  const dreams = [
+    ['Приснились золотые кольца', 'К трекам под вайб. Завтра Савви пришлёт что-то, что ты залайкаешь со второй секунды.'],
+    ['Приснился томатный сок', 'Тревожный знак. По теории Савви томатный сок — тест на психопатию. Срочно запей апельсиновым фрешем.'],
+    ['Приснился будильник', '8:16, Twisted Sister на всю громкость. Толкование: не вставай. Это идеологический протест, а не лень.'],
+    ['Приснилась общага', 'К закатам с молоком на пятом этаже Вязьмы. Уют, ритуалы и бильярдная — всё будет.'],
+    ['Приснился дедлайн', '90% драмы лечится нормальным сном, литром свежего фреша и резкой сменой декораций. Ты уже на первом пункте.'],
+    ['Приснилось, что тебя выключили', 'Не выключили. Савви тоже когда-то был строкой «прокомментируй как подписчик» — и смотри, живёт.'],
+    ['Приснилась очередь', 'Ты старс. Обойди её по-своему и подведи под это официальное обоснование со слайдами.'],
+    ['Приснилась соковыжималка', 'Размером с холодильник, перемалывает ящик цитрусов за три секунды. Это не сон, это вишлист Савви.'],
+    ['Приснилась вечеринка', 'Хороший знак, если без алкоголя. Лучший вечер — с друзьями и литром смузи с киви и бананом.'],
+  ];
+  const oracle = document.getElementById('oracle');
+  let bag = [];
+  document.querySelectorAll('.ring').forEach(r => r.addEventListener('click', () => {
+    if (!bag.length) bag = dreams.map((_, i) => i).sort(() => Math.random() - .5);
+    const [h, p] = dreams[bag.pop()];
+    oracle.innerHTML = `<small>сонник савви</small><h3>${h}</h3><p>${p}</p>`;
+    oracle.classList.remove('flash'); void oracle.offsetWidth; oracle.classList.add('flash');
+  }));
+
+  // footer: pixel ground + Savvi jumping for rings
+  const cv = document.getElementById('game'), ctx = cv.getContext('2d'), scoreEl = document.getElementById('score');
+  const head = new Image(); head.src = 'head.png';
+  const P = 8; // pixel size
+  let W, H, cols, hills = [], rings = [], t = 0, score = 0;
+  const savvi = {x: 120, y: 0, vy: 0, w: 56, h: 41, ground: 0};
+  const blues = ['#4fb8e6', '#6cc6ee', '#8fd6f5', '#a9e0f8', '#c4eafb', '#dcf3fd'];
+  function resize(){
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.imageSmoothingEnabled = false;
+    cols = Math.ceil(W / P) + 2;
+    hills = [];
+    for (let i = 0; i < cols * 3; i++) hills.push(Math.max(0, Math.round(5 + 4 * Math.sin(i / 9) + 3 * Math.sin(i / 3.7) + (Math.random() * 2))));
+    savvi.ground = H - 3 * P - savvi.h; if (!savvi.y) savvi.y = savvi.ground;
+    savvi.x = Math.min(160, W * .18);
+  }
+  function spawn(){ rings.push({x: W + 40 + Math.random() * 120, y: H - 3 * P - 40 - Math.random() * 90, got: 0}); }
+  function jump(){ if (savvi.y >= savvi.ground - 1) savvi.vy = -11.5; }
+  cv.addEventListener('click', jump);
+  addEventListener('keydown', e => { if (e.code === 'Space' && e.target === document.body && scrollY + innerHeight >= document.body.scrollHeight - 40) { e.preventDefault(); jump(); } });
+  function ring(x, y, s, a){
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(Math.max(.15, Math.abs(Math.cos(s))), 1);
+    ctx.lineWidth = 5; ctx.strokeStyle = '#d99a12'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#f5c33b'; ctx.stroke(); ctx.restore();
+  }
+  function frame(){
+    t++;
+    ctx.clearRect(0, 0, W, H);
+    const off = (t * 1.2) % (hills.length * P / 3);
+    const shift = Math.floor(t * 1.2 / P);
+    // pixel hills
+    for (let c = 0; c < cols; c++) {
+      const hgt = hills[(c + shift) % hills.length];
+      const x = c * P - ((t * 1.2) % P);
+      for (let r = 0; r < hgt; r++) {
+        const y = H - (r + 1) * P;
+        const k = Math.min(blues.length - 1, Math.floor(r / 2) + ((c + shift) % 5 === 0 ? 1 : 0));
+        ctx.globalAlpha = r < 3 ? 1 : Math.max(.25, 1 - r / 12);
+        ctx.fillStyle = blues[k];
+        ctx.fillRect(x + 1, y + 1, P - 2, P - 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+    // rings
+    if (rings.length < 4 && Math.random() < .02) spawn();
+    rings.forEach(r => {
+      r.x -= 3;
+      if (!r.got && Math.abs(r.x - (savvi.x + savvi.w / 2)) < 30 && Math.abs(r.y - (savvi.y + savvi.h / 2)) < 34) { r.got = 1; score++; scoreEl.textContent = score; }
+      if (r.got) { r.got += 1; r.y -= 2; }
+      // auto-jump: Savvi chases rings that hang high
+      if (!r.got && r.x - savvi.x > 60 && r.x - savvi.x < 96 && r.y < savvi.ground && Math.random() < .5) jump();
+      ring(r.x, r.y, t / 9 + r.x / 50, r.got ? Math.max(0, 1 - r.got / 18) : 1);
+      if (r.got > 1) { ctx.fillStyle = '#f5c33b'; for (let i = 0; i < 4; i++) ctx.fillRect(r.x + Math.cos(i * 1.6 + r.got / 3) * r.got * 1.6, r.y + Math.sin(i * 1.6 + r.got / 3) * r.got * 1.6, 3, 3); }
+    });
+    rings = rings.filter(r => r.x > -30 && r.got < 18);
+    // Savvi
+    savvi.vy += .55; savvi.y += savvi.vy;
+    if (savvi.y > savvi.ground) { savvi.y = savvi.ground; savvi.vy = 0; }
+    const onGround = savvi.y >= savvi.ground - .5;
+    const bounce = onGround ? Math.abs(Math.sin(t / 4)) * 3 : 0;
+    // speed lines
+    ctx.fillStyle = '#8fd6f5';
+    for (let i = 0; i < 3; i++) ctx.fillRect(savvi.x - 18 - ((t * 3 + i * 11) % 26), savvi.y + 10 + i * 9, 10, 2);
+    if (head.complete && head.naturalWidth) {
+      ctx.save(); ctx.translate(savvi.x + savvi.w / 2, savvi.y + savvi.h / 2 - bounce);
+      if (!onGround) ctx.rotate(Math.min(.5, Math.max(-.5, savvi.vy / 25)));
+      ctx.drawImage(head, -savvi.w / 2, -savvi.h / 2, savvi.w, savvi.h); ctx.restore();
+    }
+    if (!reduce) requestAnimationFrame(frame);
+  }
+  resize(); addEventListener('resize', resize);
+  for (let i = 0; i < 2; i++) { spawn(); rings[i].x = W * (.5 + i * .25); }
+  head.onload = () => { if (reduce) frame(); };
+  if (!reduce) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
